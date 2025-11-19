@@ -78,3 +78,15 @@ function enableSpeakButton() {
     const hasContent = document.getElementById('word-text').innerHTML.trim().length > 0;
     speakBtn.disabled = !hasContent;
 }
+
+function hardReset() {
+    left = '';
+    right = '';
+    operator = '';
+
+    document.getElementById('result').value = '';
+    document.getElementById('word-text').innerHTML = '';
+    enableSpeakButton();
+
+    console.log("Calculator fully reset");
+}
