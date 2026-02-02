@@ -1,6 +1,7 @@
 var left = '';
 var operator = '';
 var right = '';
+let history = []; // Array to store calculation history
 let wordPlaceholder = document.getElementById('word-result');
 function appendToResult(value) {
     if (operator.length == 0) {
@@ -31,11 +32,28 @@ function clearResult() {
 }
 
 function updateResult() {
-	@@ -187,47 +186,6 @@ function numberToWords(numVal) {
-        words = '';
-    }
+    document.getElementById('result').value = left + operator + right;
+}
 
-    document.getElementById('word-text').innerHTML = wordArr.join(' point ');
+function numberToWords(numVal) {
+    let words = '';
+    const numberWord = {
+        0: 'Zero', 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four',
+        5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine'
+    };
+    
+    let numStr = numVal.toString();
+    let wordArr = [];
+    
+    for (let i = 0; i < numStr.length; i++) {
+        if (numStr[i] === '.') {
+            wordArr.push('point');
+        } else {
+            wordArr.push(numberWord[numStr[i]]);
+        }
+    }
+    
+    document.getElementById('word-text').innerHTML = wordArr.join(' ');
     enableSpeakButton();
     // return ;
 }
@@ -89,4 +107,48 @@ function hardReset() {
     enableSpeakButton();
 
     console.log("Calculator fully reset");
+}
+
+function calculateResult() {
+    if (!left || !operator || !right) return;
+    
+    let result;
+    left = parseFloat(left);
+    right = parseFloat(right);
+    
+    switch(operator) {
+        case '+':
+            result = left + right;
+            break;
+        case '-':
+            result = left - right;
+            break;
+        case '*':
+            result = left * right;
+            break;
+        case '/':
+            result = right !== 0 ? left / right : 0;
+            break;
+        default:
+            return;
+    }
+    
+    history.push(`${left} ${operator} ${right} = ${result}`);
+    updateHistoryDisplay();
+    
+    left = result.toString();
+    right = '';
+    operator = '';
+    updateResult();
+    numberToWords(result);
+}
+
+function updateHistoryDisplay() {
+    const historyContainer = document.getElementById('history');
+    historyContainer.innerHTML = history.map(entry => `<li>${entry}</li>`).join('');
+}
+
+function clearHistory() {
+    history = []; // Clear the history array
+    updateHistoryDisplay(); // Update the display
 }
